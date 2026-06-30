@@ -1,0 +1,55 @@
+{
+  "name": "bannerify-cli",
+  "version": "0.1.0",
+  "description": "Command-line interface for Bannerify - generate images and PDFs at scale from your terminal.",
+  "type": "module",
+  "bin": {
+    "bannerify": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "bun run build",
+    "release": "bun run build && npm version patch --no-git-tag-version && npm publish"
+  },
+  "keywords": [
+    "bannerify",
+    "cli",
+    "image-generation",
+    "pdf",
+    "automation",
+    "banner",
+    "developer-tools",
+    "agent"
+  ],
+  "license": "MIT",
+  "author": "Duc An <an@bannerify.co>",
+  "homepage": "https://bannerify.co",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bannerify/bannerify-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bannerify/bannerify-cli/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@clack/prompts": "^0.7.0",
+    "@types/node": "^20.0.0",
+    "bannerify-js": "^0.0.28",
+    "citty": "^0.1.6",
+    "picocolors": "^1.1.0",
+    "ts-pattern": "^5.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.2.0"
+  }
+}
