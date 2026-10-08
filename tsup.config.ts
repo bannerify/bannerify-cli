@@ -1,4 +1,5 @@
-import { defineConfig } from "tsup";
+import { chmodSync } from "node:fs"
+import { defineConfig } from "tsup"
 
 export default defineConfig({
   entry: ["src/index.ts"],
@@ -12,7 +13,6 @@ export default defineConfig({
   noExternal: [/.*/],
   banner: { js: "#!/usr/bin/env node" },
   onSuccess: async () => {
-    const { chmodSync } = await import("node:fs");
-    chmodSync("dist/index.js", 0o755);
+    chmodSync("dist/index.js", 0o755)
   },
-});
+})

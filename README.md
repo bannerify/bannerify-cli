@@ -66,7 +66,7 @@ Options:
 | Option | Description |
 | --- | --- |
 | `-o, --out <path>` | Output file path. For stdout use `--out=-` or `-o=-` |
-| `--format <png\|jpeg\|webp\|svg>` | Image format (image only; default: `png`) |
+| `--format <png\|jpeg\|webp>` | Image format (image only; default: `png`) |
 | `--modifications '<json>'` | JSON array of modifications |
 | `--modifications-file <path>` | Read modifications from a JSON file (use `-` for stdin) |
 | `--api-key <key>` | Override the configured API key |
@@ -119,7 +119,7 @@ JSON error:
 | --- | --- |
 | `bannerify config set/get/list/delete` | Manage persistent configuration |
 | `bannerify whoami` | Verify your API key and show the linked project |
-| `bannerify create image <templateId>` | Generate an image (png, jpeg, webp, svg) |
+| `bannerify create image <templateId>` | Generate an image (png, jpeg, webp) |
 | `bannerify create pdf <templateId>` | Generate a PDF |
 | `bannerify --version` / `-v` | Print the CLI version |
 | `bannerify --help` / `-h` | Show help (works on every subcommand) |

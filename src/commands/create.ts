@@ -1,110 +1,138 @@
-import { defineCommand, type ArgsDef } from "citty";
-import pc from "picocolors";
-import type { Modification } from "bannerify-js";
-import { requireAuth } from "../lib/auth.js";
-import { createBannerifyClient } from "../lib/client.js";
-import { fail, failJson, failSdkError, normalizeSdkResult } from "../lib/errors.js";
-import { log } from "../lib/log.js";
-import { parseModifications } from "../lib/modifications.js";
-import { writeOutput } from "../lib/output.js";
-import { readConfig } from "../lib/config.js";
+import { join } from "node:path"
+import { defineCommand, type ArgsDef } from "citty"
+import pc from "picocolors"
+import type { Modification } from "bannerify-js"
+import { requireAuth } from "../lib/auth.js"
+import { createBannerifyClient } from "../lib/client.js"
+import { fail, failJson, failSdkError, normalizeSdkResult } from "../lib/errors.js"
+import { log } from "../lib/log.js"
+import { parseModifications } from "../lib/modifications.js"
+import { writeOutput } from "../lib/output.js"
+import { readConfig } from "../lib/config.js"
 
-type ImageFormat = "png" | "jpeg" | "webp" | "svg";
+type ImageFormat = "png" | "jpeg" | "webp"
 
 type CreateArgs = {
-  templateId: string;
-  out?: string;
-  format?: string;
-  modifications?: string;
-  "modifications-file"?: string;
-  "api-key"?: string;
-  "base-url"?: string;
-  json?: boolean;
-  quiet?: boolean;
-};
+  templateId: string
+  out?: string
+  format?: string
+  modifications?: string
+  "modifications-file"?: string
+  "api-key"?: string
+  "base-url"?: string
+  json?: boolean
+  quiet?: boolean
+}
 
 const resolveFormat = (arg?: string): ImageFormat => {
-  const config = readConfig();
-  const value = arg ?? config.defaultFormat ?? "png";
-  if (value === "png" || value === "jpeg" || value === "webp" || value === "svg") return value;
-  return fail(`Unsupported format "${value}". Valid formats: png, jpeg, webp, svg.`);
-};
+  const config = readConfig()
+  const value = arg ?? config.defaultFormat ?? "png"
+  if (value === "png" || value === "jpeg" || value === "webp") return value
+  return fail(`Unsupported format "${value}". Valid formats: png, jpeg, webp.`)
+}
 
 const resolveModifications = (args: CreateArgs): Modification[] => {
   try {
     return parseModifications({
       modifications: args.modifications,
       modificationsFile: args["modifications-file"],
-    });
+    })
   } catch (error) {
-    return fail(`Invalid modifications: ${(error as Error).message}`);
+    return fail(`Invalid modifications: ${(error as Error).message}`)
   }
-};
+}
 
 const emitJson = (payload: unknown): void => {
-  process.stdout.write(`${JSON.stringify(payload)}\n`);
-};
+  process.stdout.write(`${JSON.stringify(payload)}\n`)
+}
 
-// Published SDK types format as "png" | "svg"; the API also accepts jpeg/webp, which the
-// SDK passes straight through, so we widen the type here and cast at the call site.
-const toSdkFormat = (format: ImageFormat): "png" | "svg" => format as "png" | "svg";
-
-const toBuffer = (result: ArrayBuffer | string): Buffer =>
-  typeof result === "string" ? Buffer.from(result, "utf8") : Buffer.from(result);
+/** The config `outputDir`, when set, holds the default output file. */
+const defaultOutput = (name: string): string => {
+  const { outputDir } = readConfig()
+  return outputDir ? join(outputDir, name) : name
+}
 
 const runImage = (args: CreateArgs): void => {
   void (async () => {
-    const auth = await requireAuth({ apiKey: args["api-key"], baseUrl: args["base-url"] });
-    const format = resolveFormat(args.format);
-    const modifications = resolveModifications(args);
+    const auth = await requireAuth({ apiKey: args["api-key"], baseUrl: args["base-url"] })
+    const format = resolveFormat(args.format)
+    const modifications = resolveModifications(args)
 
-    const client = createBannerifyClient(auth);
-    const outcome = normalizeSdkResult(await client.createImage(args.templateId, {
-      format: toSdkFormat(format),
-      modifications,
-    }));
+    const client = createBannerifyClient(auth)
+    const outcome = normalizeSdkResult(
+      await client.createImage(args.templateId, {
+        format,
+        modifications,
+      }),
+    )
 
     if (outcome.ok) {
-      const written = writeOutput(toBuffer(outcome.value as ArrayBuffer | string), args.out, `${args.templateId}.${format}`);
+      const written = writeOutput(
+        Buffer.from(outcome.value as ArrayBuffer),
+        args.out,
+        defaultOutput(`${args.templateId}.${format}`),
+      )
       if (args.json) {
-        emitJson({ ok: true, command: "create image", templateId: args.templateId, format, path: written.path, bytes: written.bytes });
-        return;
+        emitJson({
+          ok: true,
+          command: "create image",
+          templateId: args.templateId,
+          format,
+          path: written.path,
+          bytes: written.bytes,
+        })
+        return
       }
-      if (!args.quiet) log.success(`Created image ${pc.bold(written.path)} (${written.bytes} bytes, ${format})`);
-      return;
+      if (!args.quiet)
+        log.success(`Created image ${pc.bold(written.path)} (${written.bytes} bytes, ${format})`)
+      return
     }
 
-    if (args.json) failJson(outcome.error);
-    failSdkError(outcome.error);
-  })();
-};
+    if (args.json) failJson(outcome.error)
+    failSdkError(outcome.error)
+  })()
+}
 
 const runPdf = (args: CreateArgs): void => {
   void (async () => {
-    const auth = await requireAuth({ apiKey: args["api-key"], baseUrl: args["base-url"] });
-    const modifications = resolveModifications(args);
+    const auth = await requireAuth({ apiKey: args["api-key"], baseUrl: args["base-url"] })
+    const modifications = resolveModifications(args)
 
-    const client = createBannerifyClient(auth);
-    const outcome = normalizeSdkResult(await client.createPdf(args.templateId, { modifications }));
+    const client = createBannerifyClient(auth)
+    const outcome = normalizeSdkResult(await client.createPdf(args.templateId, { modifications }))
 
     if (outcome.ok) {
-      const written = writeOutput(Buffer.from(outcome.value as ArrayBuffer), args.out, `${args.templateId}.pdf`);
+      const written = writeOutput(
+        Buffer.from(outcome.value as ArrayBuffer),
+        args.out,
+        defaultOutput(`${args.templateId}.pdf`),
+      )
       if (args.json) {
-        emitJson({ ok: true, command: "create pdf", templateId: args.templateId, path: written.path, bytes: written.bytes });
-        return;
+        emitJson({
+          ok: true,
+          command: "create pdf",
+          templateId: args.templateId,
+          path: written.path,
+          bytes: written.bytes,
+        })
+        return
       }
-      if (!args.quiet) log.success(`Created PDF ${pc.bold(written.path)} (${written.bytes} bytes)`);
-      return;
+      if (!args.quiet) log.success(`Created PDF ${pc.bold(written.path)} (${written.bytes} bytes)`)
+      return
     }
 
-    if (args.json) failJson(outcome.error);
-    failSdkError(outcome.error);
-  })();
-};
+    if (args.json) failJson(outcome.error)
+    failSdkError(outcome.error)
+  })()
+}
 
 const sharedArgs: ArgsDef = {
   templateId: { type: "positional", description: "Template ID (e.g. tpl_xxxxx)" },
-  out: { type: "string", alias: "o", description: "Output file path. For stdout use --out=- or -o=-" },
+  out: {
+    type: "string",
+    alias: "o",
+    description: "Output file path. For stdout use --out=- or -o=-",
+  },
   modifications: {
     type: "string",
     description: 'JSON array of modifications, e.g. \'[{"name":"title","text":"Hi"}]\'',
@@ -117,33 +145,36 @@ const sharedArgs: ArgsDef = {
   "base-url": { type: "string", description: "Override the API base URL" },
   json: { type: "boolean", description: "Output structured JSON (machine-readable)" },
   quiet: { type: "boolean", alias: "q", description: "Suppress non-essential output" },
-};
+}
 
 const imageCommand = defineCommand({
-  meta: { name: "image", description: "Generate an image (png, jpeg, webp, svg) from a template" },
+  meta: { name: "image", description: "Generate an image (png, jpeg, webp) from a template" },
   args: {
     ...sharedArgs,
-    format: { type: "string", description: "Image format: png | jpeg | webp | svg", default: "png" },
+    format: {
+      type: "string",
+      description: "Image format: png | jpeg | webp (default: png, or config defaultFormat)",
+    },
   },
   run: (ctx) => runImage(ctx.args as unknown as CreateArgs),
-});
+})
 
 const pdfCommand = defineCommand({
   meta: { name: "pdf", description: "Generate a PDF from a template" },
   args: sharedArgs,
   run: (ctx) => runPdf(ctx.args as unknown as CreateArgs),
-});
+})
 
 const printHelp = (): void => {
   log.info(`Usage: bannerify create <image|pdf> <templateId> [options]
 
 Commands:
-  image <templateId>   Generate an image (png, jpeg, webp, svg)
+  image <templateId>   Generate an image (png, jpeg, webp)
   pdf   <templateId>   Generate a PDF
 
 Options:
   -o, --out <path>            Output file path. For stdout use --out=- or -o=-
-  --format <png|jpeg|webp|svg> Image format (default: png)
+  --format <png|jpeg|webp>    Image format (default: png)
   --modifications '<json>'    JSON array of modifications
   --modifications-file <path> Read modifications from a JSON file (use '-' for stdin)
   --api-key <key>             Override the configured API key
@@ -152,14 +183,14 @@ Options:
   -q, --quiet                 Suppress non-essential output
 
 Example:
-  bannerify create image tpl_xxx -o out.png --modifications '[{"name":"title","text":"Hello"}]'`);
-};
+  bannerify create image tpl_xxx -o out.png --modifications '[{"name":"title","text":"Hello"}]'`)
+}
 
 export const createCommand = defineCommand({
   meta: { name: "create", description: "Generate images or PDFs from a template" },
   subCommands: { image: imageCommand, pdf: pdfCommand },
   run: (ctx) => {
-    if (ctx.args._.length > 0) return;
-    printHelp();
+    if (ctx.args._.length > 0) return
+    printHelp()
   },
-});
+})

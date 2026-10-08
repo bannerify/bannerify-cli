@@ -1,46 +1,46 @@
-import * as p from "@clack/prompts";
-import pc from "picocolors";
-import { configPath, setConfigValue } from "./lib/config.js";
-import { fetchInfo } from "./lib/info.js";
+import * as p from "@clack/prompts"
+import pc from "picocolors"
+import { configPath, setConfigValue } from "./lib/config.js"
+import { fetchInfo } from "./lib/info.js"
 
-const DASHBOARD_URL = "https://app.bannerify.co";
-const DOCS_URL = "https://bannerify.co/docs";
+const DASHBOARD_URL = "https://app.bannerify.co"
+const DOCS_URL = "https://bannerify.co/docs"
 
 export const isInteractive = (): boolean =>
-  Boolean(process.stdin.isTTY && process.stdout.isTTY && !process.env.CI && !process.env.NO_COLOR);
+  Boolean(process.stdin.isTTY && process.stdout.isTTY && !process.env.CI && !process.env.NO_COLOR)
 
 export const onboarding = async (): Promise<boolean> => {
-  p.intro(pc.bgCyan(pc.black(" bannerify ")));
+  p.intro(pc.bgCyan(pc.black(" bannerify ")))
 
-  p.log.step("Welcome to Bannerify - generate images & PDFs at scale from your terminal.");
+  p.log.step("Welcome to Bannerify - generate images & PDFs at scale from your terminal.")
 
   const apiKey = await p.password({
     message: "Paste your Bannerify API key",
     mask: "*",
-  });
+  })
 
   if (p.isCancel(apiKey)) {
-    p.cancel("Onboarding canceled.");
-    process.exit(1);
+    p.cancel("Onboarding canceled.")
+    process.exit(1)
   }
 
-  const s = p.spinner();
-  s.start("Verifying API key...");
+  const s = p.spinner()
+  s.start("Verifying API key...")
 
   try {
-    const info = await fetchInfo(apiKey as string);
-    setConfigValue("apiKey", apiKey as string);
-    s.stop(`Authenticated as ${pc.bold(info.name)} (${info.id})`);
+    const info = await fetchInfo(apiKey as string)
+    setConfigValue("apiKey", apiKey as string)
+    s.stop(`Authenticated as ${pc.bold(info.name)} (${info.id})`)
     p.outro(
       `Saved to ${pc.dim(configPath())}\n\n` +
         `Next: generate your first image\n  ${pc.cyan("bannerify create image tpl_xxxxx -o out.png")}\n` +
         `Docs: ${pc.dim(DOCS_URL)}`,
-    );
-    return true;
+    )
+    return true
   } catch (error) {
-    s.stop("Could not verify the API key.");
-    p.log.error((error as Error).message);
-    p.log.warn(`Get your API key from ${pc.cyan(DASHBOARD_URL)}`);
-    process.exit(1);
+    s.stop("Could not verify the API key.")
+    p.log.error((error as Error).message)
+    p.log.warn(`Get your API key from ${pc.cyan(DASHBOARD_URL)}`)
+    process.exit(1)
   }
-};
+}
