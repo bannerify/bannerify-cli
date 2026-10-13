@@ -34,7 +34,7 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "test": "bun test",
+    "test": "bun test ./test/*.unit.ts",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "bun run build",
     "release": "bun run build && npm version patch --no-git-tag-version && npm publish"

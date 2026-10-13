@@ -3,8 +3,14 @@ import { defineCommand, type ArgsDef } from "citty"
 import pc from "picocolors"
 import type { Modification } from "bannerify-js"
 import { requireAuth } from "../lib/auth.js"
-import { createBannerifyClient } from "../lib/client.js"
-import { fail, failJson, failSdkError, normalizeSdkResult } from "../lib/errors.js"
+import { createBannerifyClient, type ResolvedAuth } from "../lib/client.js"
+import {
+  fail,
+  failJson,
+  failSdkError,
+  failUnreachable,
+  normalizeSdkResult,
+} from "../lib/errors.js"
 import { log } from "../lib/log.js"
 import { parseModifications } from "../lib/modifications.js"
 import { writeOutput } from "../lib/output.js"
@@ -46,6 +52,19 @@ const emitJson = (payload: unknown): void => {
   process.stdout.write(`${JSON.stringify(payload)}\n`)
 }
 
+/** The SDK returns API errors, and throws only when the request gets no answer. */
+const callApi = async <T>(
+  args: CreateArgs,
+  auth: ResolvedAuth,
+  request: () => Promise<T>,
+): Promise<T> => {
+  try {
+    return await request()
+  } catch (error) {
+    return failUnreachable(auth.baseUrl, error, args.json)
+  }
+}
+
 /** The config `outputDir`, when set, holds the default output file. */
 const defaultOutput = (name: string): string => {
   const { outputDir } = readConfig()
@@ -60,10 +79,12 @@ const runImage = (args: CreateArgs): void => {
 
     const client = createBannerifyClient(auth)
     const outcome = normalizeSdkResult(
-      await client.createImage(args.templateId, {
-        format,
-        modifications,
-      }),
+      await callApi(args, auth, () =>
+        client.createImage(args.templateId, {
+          format,
+          modifications,
+        }),
+      ),
     )
 
     if (outcome.ok) {
@@ -99,7 +120,9 @@ const runPdf = (args: CreateArgs): void => {
     const modifications = resolveModifications(args)
 
     const client = createBannerifyClient(auth)
-    const outcome = normalizeSdkResult(await client.createPdf(args.templateId, { modifications }))
+    const outcome = normalizeSdkResult(
+      await callApi(args, auth, () => client.createPdf(args.templateId, { modifications })),
+    )
 
     if (outcome.ok) {
       const written = writeOutput(

@@ -34,6 +34,29 @@ export const failJson = (error: SdkError): never => {
   process.exit(code)
 }
 
+// The SDK throws when a request gets no answer at all, for example `TypeError: fetch failed`.
+// The reason, such as ENOTFOUND or ECONNREFUSED, sits in `error.cause`. An AggregateError cause
+// has no message of its own, so its code stands in.
+export const unreachableMessage = (baseUrl: string, error: unknown): string => {
+  const cause = error instanceof Error ? error.cause : undefined
+  const reason =
+    cause instanceof Error
+      ? cause.message || (cause as NodeJS.ErrnoException).code
+      : error instanceof Error
+        ? error.message
+        : String(error)
+  return `Could not reach ${baseUrl}: ${reason || "unknown error"}`
+}
+
+export const failUnreachable = (baseUrl: string, error: unknown, json?: boolean): never => {
+  const message = unreachableMessage(baseUrl, error)
+  if (json) {
+    process.stdout.write(`${JSON.stringify({ ok: false, error: { message } })}\n`)
+    process.exit(1)
+  }
+  return fail(message)
+}
+
 // The published bannerify-js returns success as { result }, HTTP errors as a raw
 // { code, message, ... } object (unwrapped), and timeouts as { error: {...} }.
 // Normalize all three into a clean discriminated outcome.
