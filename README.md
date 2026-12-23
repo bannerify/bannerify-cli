@@ -69,7 +69,7 @@ Options:
 | --- | --- |
 | `-o, --out <path>` | Output file path. For stdout use `--out=-` or `-o=-` |
 | `--format <png\|jpeg\|webp>` | Image format (image only; default: `png`) |
-| `--modifications '<json>'` | JSON array of modifications |
+| `-m, --modifications '<json>'` | JSON array of modifications |
 | `--modifications-file <path>` | Read modifications from a JSON file (use `-` for stdin) |
 | `--quality <1-100>` | Encoder quality of `jpeg` and `webp` (images only) |
 | `--api-key <key>` | Override the configured API key |

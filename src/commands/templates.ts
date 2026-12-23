@@ -5,6 +5,7 @@ import {
   connect,
   connectionArgs,
   type ConnectionArgs,
+  defineApiCommand,
   emitJson,
   emitLines,
   printGroupUsage,
@@ -25,7 +26,7 @@ const describeTemplate = (template: { id: string; name: string; layers?: Layer[]
   ...(template.layers ?? []).map((layer) => `\t${layer.name}\t${layer.type}`),
 ]
 
-const listCommand = defineCommand({
+const listCommand = defineApiCommand({
   meta: { name: "list", description: operations.listTemplates.description },
   args: { ...operations.listTemplates.args, ...connectionArgs },
   run: async (ctx) => {
@@ -46,7 +47,7 @@ const listCommand = defineCommand({
   },
 })
 
-const getCommand = defineCommand({
+const getCommand = defineApiCommand({
   meta: { name: "get", description: operations.getTemplate.description },
   args: { ...operations.getTemplate.args, ...connectionArgs },
   run: async (ctx) => {

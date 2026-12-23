@@ -9,6 +9,7 @@ import { parseModifications } from "./modifications.js"
 export const modificationArgs = {
   modifications: {
     type: "string",
+    alias: "m",
     description: 'JSON array of modifications, e.g. \'[{"name":"title","text":"Hi"}]\'',
   },
   "modifications-file": {

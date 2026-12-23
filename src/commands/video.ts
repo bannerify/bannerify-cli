@@ -6,6 +6,7 @@ import {
   connect,
   connectionArgs,
   type ConnectionArgs,
+  defineApiCommand,
   emitJson,
   emitLines,
   failApi,
@@ -50,7 +51,7 @@ const follow = async (
   return failApi(args, last?.error ?? { message: "The render ended without a video" })
 }
 
-const createCommand = defineCommand({
+const createCommand = defineApiCommand({
   meta: { name: "create", description: "Start a video and print its id, without waiting" },
   args: { ...operations.renderVideo.args, ...modificationArgs, ...connectionArgs },
   run: async (ctx) => {
@@ -68,7 +69,7 @@ const createCommand = defineCommand({
   },
 })
 
-const getCommand = defineCommand({
+const getCommand = defineApiCommand({
   meta: { name: "get", description: operations.getVideo.description },
   args: { ...operations.getVideo.args, ...connectionArgs },
   run: async (ctx) => {
@@ -83,7 +84,7 @@ const getCommand = defineCommand({
   },
 })
 
-const renderCommand = defineCommand({
+const renderCommand = defineApiCommand({
   meta: { name: "render", description: operations.renderVideo.description },
   args: { ...operations.renderVideo.args, ...modificationArgs, ...connectionArgs },
   run: async (ctx) => {
@@ -101,7 +102,7 @@ const renderCommand = defineCommand({
   },
 })
 
-const waitCommand = defineCommand({
+const waitCommand = defineApiCommand({
   meta: { name: "wait", description: "Wait for a video that renders, and print its URL" },
   args: { ...operations.getVideo.args, ...connectionArgs },
   run: async (ctx) => {

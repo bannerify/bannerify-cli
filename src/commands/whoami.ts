@@ -1,10 +1,9 @@
-import { defineCommand } from "citty"
 import pc from "picocolors"
 import { operations } from "../generated/operations.js"
-import { connect, connectionArgs, type ConnectionArgs, emitJson } from "../lib/command.js"
+import { connect, connectionArgs, type ConnectionArgs, defineApiCommand, emitJson } from "../lib/command.js"
 import { log } from "../lib/log.js"
 
-export const whoamiCommand = defineCommand({
+export const whoamiCommand = defineApiCommand({
   meta: { name: "whoami", description: operations.getInfo.description },
   args: connectionArgs,
   run: async (ctx) => {

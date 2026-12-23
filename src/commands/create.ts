@@ -7,6 +7,7 @@ import {
   connect,
   connectionArgs,
   type ConnectionArgs,
+  defineApiCommand,
   emitJson,
   emitLines,
   printGroupUsage,
@@ -48,7 +49,7 @@ const defaultOutput = (name: string): string => {
 const save = (args: CreateArgs, file: ArrayBuffer, extension: string) =>
   writeOutput(Buffer.from(file), args.out, defaultOutput(`${args.templateId}.${extension}`))
 
-const imageCommand = defineCommand({
+const imageCommand = defineApiCommand({
   meta: { name: "image", description: operations.createImage.description },
   args: {
     ...operations.createImage.args,
@@ -85,7 +86,7 @@ const imageCommand = defineCommand({
   },
 })
 
-const pdfCommand = defineCommand({
+const pdfCommand = defineApiCommand({
   meta: { name: "pdf", description: operations.createPdf.description },
   args: { ...operations.createPdf.args, ...modificationArgs, out: outArg, ...connectionArgs },
   run: async (ctx) => {
@@ -112,7 +113,7 @@ const pdfCommand = defineCommand({
   },
 })
 
-const storedImageCommand = defineCommand({
+const storedImageCommand = defineApiCommand({
   meta: { name: "stored-image", description: operations.createStoredImage.description },
   args: {
     ...operations.createStoredImage.args,
@@ -146,7 +147,7 @@ const storedImageCommand = defineCommand({
   },
 })
 
-const storedPdfCommand = defineCommand({
+const storedPdfCommand = defineApiCommand({
   meta: { name: "stored-pdf", description: operations.createStoredPdf.description },
   args: { ...operations.createStoredPdf.args, ...modificationArgs, ...connectionArgs },
   run: async (ctx) => {

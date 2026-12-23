@@ -1,6 +1,5 @@
-import { defineCommand } from "citty"
 import { operations } from "../generated/operations.js"
-import { connect, connectionArgs, type ConnectionArgs, emitJson, emitLines } from "../lib/command.js"
+import { connect, connectionArgs, type ConnectionArgs, defineApiCommand, emitJson, emitLines } from "../lib/command.js"
 import { readConfig } from "../lib/config.js"
 import { fail } from "../lib/errors.js"
 import {
@@ -19,7 +18,7 @@ type UrlArgs = ConnectionArgs &
     frame?: string
   }
 
-export const urlCommand = defineCommand({
+export const urlCommand = defineApiCommand({
   meta: {
     name: "url",
     description: "Print a signed URL that renders a template when it is opened, without a request",

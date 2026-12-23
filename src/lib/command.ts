@@ -1,9 +1,15 @@
 /** What every command that calls the API shares. */
-import { renderUsage, type CommandDef } from "citty"
+import {
+  type ArgsDef,
+  type CommandContext,
+  type CommandDef,
+  defineCommand,
+  renderUsage,
+} from "citty"
 import pkg from "../../package.json"
 import { requireAuth } from "./auth.js"
 import { createBannerifyClient, type ResolvedAuth } from "./client.js"
-import { failJson, failSdkError, failUnreachable, type SdkError } from "./errors.js"
+import { fail, failJson, failSdkError, failUnreachable, type SdkError } from "./errors.js"
 import { log } from "./log.js"
 
 export const connectionArgs = {
@@ -19,6 +25,20 @@ export type ConnectionArgs = {
   json?: boolean
   quiet?: boolean
 }
+
+/** citty ignores a flag that it does not know, so a typo would render, and bill, the wrong thing. */
+const refuseUnknownFlags = ({ args, cmd }: CommandContext<any>): void => {
+  const known = Object.entries(cmd.args as ArgsDef).flatMap(([name, arg]) => [
+    name,
+    ...("alias" in arg && arg.alias ? [arg.alias].flat() : []),
+  ])
+  const unknown = Object.keys(args).find((name) => name !== "_" && !known.includes(name))
+  if (unknown) fail(`Unknown option ${unknown.length > 1 ? "--" : "-"}${unknown}. See --help.`)
+}
+
+/** A command that calls the API. */
+export const defineApiCommand = <T extends ArgsDef>(command: CommandDef<T>): CommandDef<T> =>
+  defineCommand({ ...command, setup: refuseUnknownFlags })
 
 export const connect = async (args: ConnectionArgs) => {
   const auth = await requireAuth({ apiKey: args["api-key"], baseUrl: args["base-url"] })
