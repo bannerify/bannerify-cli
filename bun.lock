@@ -7,7 +7,7 @@
       "devDependencies": {
         "@clack/prompts": "^0.7.0",
         "@types/node": "^20.0.0",
-        "bannerify-js": "^0.0.28",
+        "bannerify-js": "^0.3.0",
         "citty": "^0.1.6",
         "picocolors": "^1.1.0",
         "ts-pattern": "^5.0.0",
@@ -139,7 +139,7 @@
 
     "any-promise": ["any-promise@1.3.0", "", {}, "sha512-7UvmKalWRt1wgjL1RrGxoSJW/0QZFIegpeGvZG9kjp8vrRu55XTHbwnqq2GpXm9uLbcuhxm3IqX9OB4MZR1b2A=="],
 
-    "bannerify-js": ["bannerify-js@0.0.28", "", {}, "sha512-S5stNAS+6wKCnG/L1B/NySvnqFzBCk60SiwmdYSrU8cgqFBbDFaOIjzsV9bs9FNnZlwL5VCNbzBM7pzws4kfZg=="],
+    "bannerify-js": ["bannerify-js@0.3.0", "", {}, "sha512-2unq6ZVGOhlesXwjYqzl18gjKKAA8F/MZShakWmLH5MG4nqV0YMiRD0EatNzP8nOZNkCjkprk6T9kUahSLGxeA=="],
 
     "bundle-require": ["bundle-require@5.1.0", "", { "dependencies": { "load-tsconfig": "^0.2.3" }, "peerDependencies": { "esbuild": ">=0.18" } }, "sha512-3WrrOuZiyaaZPWiEt4G3+IffISVC9HYlWueJEBWED4ZH4aIAC2PnkdnuRrR94M+w6yGWn4AglWtJtBI8YqvgoA=="],
 
