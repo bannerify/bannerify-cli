@@ -1,7 +1,7 @@
 import * as p from "@clack/prompts"
 import pc from "picocolors"
 import { configPath, setConfigValue } from "./lib/config.js"
-import { fetchInfo } from "./lib/info.js"
+import { createBannerifyClient, DEFAULT_BASE_URL } from "./lib/client.js"
 
 const DASHBOARD_URL = "https://app.bannerify.co"
 const DOCS_URL = "https://bannerify.co/docs"
@@ -28,7 +28,9 @@ export const onboarding = async (): Promise<boolean> => {
   s.start("Verifying API key...")
 
   try {
-    const info = await fetchInfo(apiKey as string)
+    const client = createBannerifyClient({ apiKey: apiKey as string, baseUrl: DEFAULT_BASE_URL })
+    const { result: info, error } = await client.getInfo()
+    if (error) throw new Error(error.message)
     setConfigValue("apiKey", apiKey as string)
     s.stop(`Authenticated as ${pc.bold(info.name)} (${info.id})`)
     p.outro(

@@ -1,11 +1,13 @@
 # Bannerify CLI
 
-Command-line interface for [Bannerify](https://bannerify.co) — generate images and PDFs at scale, straight from your terminal. Built for developers, agents, and automation.
+Command-line interface for [Bannerify](https://bannerify.co) — generate images, PDFs, and videos at scale, straight from your terminal. Built for developers, agents, and automation.
 
 [![npm version](https://img.shields.io/npm/v/bannerify-cli.svg)](https://www.npmjs.com/package/bannerify-cli)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 ## Install
+
+It needs Node.js 20 or later.
 
 ```bash
 npm install -g bannerify-cli
@@ -69,6 +71,7 @@ Options:
 | `--format <png\|jpeg\|webp>` | Image format (image only; default: `png`) |
 | `--modifications '<json>'` | JSON array of modifications |
 | `--modifications-file <path>` | Read modifications from a JSON file (use `-` for stdin) |
+| `--quality <1-100>` | Encoder quality of `jpeg` and `webp` (images only) |
 | `--api-key <key>` | Override the configured API key |
 | `--base-url <url>` | Override the API base URL |
 | `--json` | Output structured JSON (machine-readable) |
@@ -90,6 +93,57 @@ echo '[{"name":"title","text":"From stdin"}]' | bannerify create image tpl_xxx -
 # Use a specific format
 bannerify create image tpl_xxx --format webp -o out.webp
 ```
+
+## Store the file and get its URL
+
+```bash
+bannerify create stored-image <templateId> [--format jpeg --quality 80]
+bannerify create stored-pdf   <templateId>
+```
+
+Both print the public URL of the file. To store it in your own S3-compatible bucket (Scale and Enterprise plans), pass `--s3-config` with a JSON file, or `-` for stdin. The keys are read from the file and are never arguments of the command:
+
+```json
+{
+  "endPoint": "s3.amazonaws.com",
+  "region": "us-east-1",
+  "bucket": "my-bucket",
+  "accessKey": "...",
+  "secretKey": "..."
+}
+```
+
+```bash
+bannerify create stored-image tpl_xxx --s3-config ./s3.json
+```
+
+## Videos (beta)
+
+```bash
+bannerify video render <templateId>   # show the progress, then print the URL of the MP4
+bannerify video create <templateId>   # start the render and print the id of the video
+bannerify video wait <videoId>        # follow a started video, then print the URL
+bannerify video get <videoId>         # print its status, and its URL once done
+```
+
+`render` and `create` take `--modifications` and `--modifications-file`. The progress goes to stderr, and `--quiet` hides it. Each second of a video counts as one generation, and as two at 60 fps.
+
+## Templates
+
+```bash
+bannerify templates list [--include-layers] [--embed-user-id <id>]
+bannerify templates get <templateId>
+```
+
+Each line is the id and the name of a template, separated by a tab. A layer line starts with a tab and has the name and the type of the layer.
+
+## Signed URLs
+
+```bash
+bannerify url <templateId> [--format png|jpeg|webp|mp4|m3u8] [--quality <1-100>] [--nocache] [--frame <n>]
+```
+
+It prints a URL that renders the template when someone opens it, and sends no request. It takes `--modifications` too. `--frame` draws one frame of a video template as an image, and `mp4` or `m3u8` give the video itself.
 
 ## Built for agents & automation
 
@@ -121,6 +175,10 @@ JSON error:
 | `bannerify whoami` | Verify your API key and show the linked project |
 | `bannerify create image <templateId>` | Generate an image (png, jpeg, webp) |
 | `bannerify create pdf <templateId>` | Generate a PDF |
+| `bannerify create stored-image/stored-pdf <templateId>` | Store the file and print its URL |
+| `bannerify video render/create/wait/get` | Render video templates (beta) |
+| `bannerify templates list/get` | List templates and their layers |
+| `bannerify url <templateId>` | Print a signed URL |
 | `bannerify --version` / `-v` | Print the CLI version |
 | `bannerify --help` / `-h` | Show help (works on every subcommand) |
 
@@ -130,11 +188,13 @@ The CLI is built on the official [`bannerify-js`](https://www.npmjs.com/package/
 
 ## Development
 
+`src/generated` holds the descriptions and the flags of the commands, made from the OpenAPI spec of the API. In the Bannerify repository, run `bun run sdks:generate`; do not edit these files. A test fails when an operation of the API has no command.
+
 ```bash
 bun install
 bun run build       # tsup -> dist/index.js (single-file ESM bundle)
 bun run typecheck   # tsc --noEmit
-bun test ./test/config.unit.ts ./test/modifications.unit.ts
+bun test ./test/*.unit.ts
 ```
 
 ## License

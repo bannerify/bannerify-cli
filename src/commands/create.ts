@@ -1,69 +1,43 @@
 import { join } from "node:path"
-import { defineCommand, type ArgsDef } from "citty"
+import { defineCommand } from "citty"
 import pc from "picocolors"
-import type { Modification } from "bannerify-js"
-import { requireAuth } from "../lib/auth.js"
-import { createBannerifyClient, type ResolvedAuth } from "../lib/client.js"
+import { operations } from "../generated/operations.js"
 import {
-  fail,
-  failJson,
-  failSdkError,
-  failUnreachable,
-  normalizeSdkResult,
-} from "../lib/errors.js"
-import { log } from "../lib/log.js"
-import { parseModifications } from "../lib/modifications.js"
-import { writeOutput } from "../lib/output.js"
+  callApi,
+  connect,
+  connectionArgs,
+  type ConnectionArgs,
+  emitJson,
+  emitLines,
+  printGroupUsage,
+} from "../lib/command.js"
 import { readConfig } from "../lib/config.js"
+import {
+  formatArg,
+  modificationArgs,
+  type ModificationArgs,
+  parseInteger,
+  readS3Config,
+  resolveFormat,
+  resolveModifications,
+} from "../lib/input.js"
+import { log } from "../lib/log.js"
+import { writeOutput } from "../lib/output.js"
 
-type ImageFormat = "png" | "jpeg" | "webp"
-
-type CreateArgs = {
-  templateId: string
-  out?: string
-  format?: string
-  modifications?: string
-  "modifications-file"?: string
-  "api-key"?: string
-  "base-url"?: string
-  json?: boolean
-  quiet?: boolean
-}
-
-const resolveFormat = (arg?: string): ImageFormat => {
-  const config = readConfig()
-  const value = arg ?? config.defaultFormat ?? "png"
-  if (value === "png" || value === "jpeg" || value === "webp") return value
-  return fail(`Unsupported format "${value}". Valid formats: png, jpeg, webp.`)
-}
-
-const resolveModifications = (args: CreateArgs): Modification[] => {
-  try {
-    return parseModifications({
-      modifications: args.modifications,
-      modificationsFile: args["modifications-file"],
-    })
-  } catch (error) {
-    return fail(`Invalid modifications: ${(error as Error).message}`)
+type CreateArgs = ConnectionArgs &
+  ModificationArgs & {
+    templateId: string
+    out?: string
+    format?: string
+    quality?: string
+    "s3-config"?: string
   }
-}
 
-const emitJson = (payload: unknown): void => {
-  process.stdout.write(`${JSON.stringify(payload)}\n`)
-}
-
-/** The SDK returns API errors, and throws only when the request gets no answer. */
-const callApi = async <T>(
-  args: CreateArgs,
-  auth: ResolvedAuth,
-  request: () => Promise<T>,
-): Promise<T> => {
-  try {
-    return await request()
-  } catch (error) {
-    return failUnreachable(auth.baseUrl, error, args.json)
-  }
-}
+const outArg = {
+  type: "string",
+  alias: "o",
+  description: "Output file path. For stdout use --out=- or -o=-",
+} as const
 
 /** The config `outputDir`, when set, holds the default output file. */
 const defaultOutput = (name: string): string => {
@@ -71,149 +45,138 @@ const defaultOutput = (name: string): string => {
   return outputDir ? join(outputDir, name) : name
 }
 
-const runImage = (args: CreateArgs): void => {
-  void (async () => {
-    const auth = await requireAuth({ apiKey: args["api-key"], baseUrl: args["base-url"] })
-    const format = resolveFormat(args.format)
-    const modifications = resolveModifications(args)
-
-    const client = createBannerifyClient(auth)
-    const outcome = normalizeSdkResult(
-      await callApi(args, auth, () =>
-        client.createImage(args.templateId, {
-          format,
-          modifications,
-        }),
-      ),
-    )
-
-    if (outcome.ok) {
-      const written = writeOutput(
-        Buffer.from(outcome.value as ArrayBuffer),
-        args.out,
-        defaultOutput(`${args.templateId}.${format}`),
-      )
-      if (args.json) {
-        emitJson({
-          ok: true,
-          command: "create image",
-          templateId: args.templateId,
-          format,
-          path: written.path,
-          bytes: written.bytes,
-        })
-        return
-      }
-      if (!args.quiet)
-        log.success(`Created image ${pc.bold(written.path)} (${written.bytes} bytes, ${format})`)
-      return
-    }
-
-    if (args.json) failJson(outcome.error)
-    failSdkError(outcome.error)
-  })()
-}
-
-const runPdf = (args: CreateArgs): void => {
-  void (async () => {
-    const auth = await requireAuth({ apiKey: args["api-key"], baseUrl: args["base-url"] })
-    const modifications = resolveModifications(args)
-
-    const client = createBannerifyClient(auth)
-    const outcome = normalizeSdkResult(
-      await callApi(args, auth, () => client.createPdf(args.templateId, { modifications })),
-    )
-
-    if (outcome.ok) {
-      const written = writeOutput(
-        Buffer.from(outcome.value as ArrayBuffer),
-        args.out,
-        defaultOutput(`${args.templateId}.pdf`),
-      )
-      if (args.json) {
-        emitJson({
-          ok: true,
-          command: "create pdf",
-          templateId: args.templateId,
-          path: written.path,
-          bytes: written.bytes,
-        })
-        return
-      }
-      if (!args.quiet) log.success(`Created PDF ${pc.bold(written.path)} (${written.bytes} bytes)`)
-      return
-    }
-
-    if (args.json) failJson(outcome.error)
-    failSdkError(outcome.error)
-  })()
-}
-
-const sharedArgs: ArgsDef = {
-  templateId: { type: "positional", description: "Template ID (e.g. tpl_xxxxx)" },
-  out: {
-    type: "string",
-    alias: "o",
-    description: "Output file path. For stdout use --out=- or -o=-",
-  },
-  modifications: {
-    type: "string",
-    description: 'JSON array of modifications, e.g. \'[{"name":"title","text":"Hi"}]\'',
-  },
-  "modifications-file": {
-    type: "string",
-    description: "Path to a JSON file with a modifications array (use '-' for stdin)",
-  },
-  "api-key": { type: "string", description: "Override the configured API key" },
-  "base-url": { type: "string", description: "Override the API base URL" },
-  json: { type: "boolean", description: "Output structured JSON (machine-readable)" },
-  quiet: { type: "boolean", alias: "q", description: "Suppress non-essential output" },
-}
+const save = (args: CreateArgs, file: ArrayBuffer, extension: string) =>
+  writeOutput(Buffer.from(file), args.out, defaultOutput(`${args.templateId}.${extension}`))
 
 const imageCommand = defineCommand({
-  meta: { name: "image", description: "Generate an image (png, jpeg, webp) from a template" },
+  meta: { name: "image", description: operations.createImage.description },
   args: {
-    ...sharedArgs,
-    format: {
-      type: "string",
-      description: "Image format: png | jpeg | webp (default: png, or config defaultFormat)",
-    },
+    ...operations.createImage.args,
+    format: formatArg,
+    ...modificationArgs,
+    out: outArg,
+    ...connectionArgs,
   },
-  run: (ctx) => runImage(ctx.args as unknown as CreateArgs),
+  run: async (ctx) => {
+    const args = ctx.args as unknown as CreateArgs
+    const { auth, client } = await connect(args)
+    const format = resolveFormat(args.format)
+    const quality = parseInteger(args.quality, "--quality")
+    const modifications = resolveModifications(args)
+
+    const image = await callApi(args, auth, () =>
+      client.createImage(args.templateId, { format, quality, modifications }),
+    )
+
+    const written = save(args, image, format)
+    if (args.json) {
+      emitJson({
+        ok: true,
+        command: "create image",
+        templateId: args.templateId,
+        format,
+        path: written.path,
+        bytes: written.bytes,
+      })
+      return
+    }
+    if (!args.quiet)
+      log.success(`Created image ${pc.bold(written.path)} (${written.bytes} bytes, ${format})`)
+  },
 })
 
 const pdfCommand = defineCommand({
-  meta: { name: "pdf", description: "Generate a PDF from a template" },
-  args: sharedArgs,
-  run: (ctx) => runPdf(ctx.args as unknown as CreateArgs),
+  meta: { name: "pdf", description: operations.createPdf.description },
+  args: { ...operations.createPdf.args, ...modificationArgs, out: outArg, ...connectionArgs },
+  run: async (ctx) => {
+    const args = ctx.args as unknown as CreateArgs
+    const { auth, client } = await connect(args)
+    const modifications = resolveModifications(args)
+
+    const pdf = await callApi(args, auth, () =>
+      client.createPdf(args.templateId, { modifications }),
+    )
+
+    const written = save(args, pdf, "pdf")
+    if (args.json) {
+      emitJson({
+        ok: true,
+        command: "create pdf",
+        templateId: args.templateId,
+        path: written.path,
+        bytes: written.bytes,
+      })
+      return
+    }
+    if (!args.quiet) log.success(`Created PDF ${pc.bold(written.path)} (${written.bytes} bytes)`)
+  },
 })
 
-const printHelp = (): void => {
-  log.info(`Usage: bannerify create <image|pdf> <templateId> [options]
+const storedImageCommand = defineCommand({
+  meta: { name: "stored-image", description: operations.createStoredImage.description },
+  args: {
+    ...operations.createStoredImage.args,
+    format: formatArg,
+    ...modificationArgs,
+    ...connectionArgs,
+  },
+  run: async (ctx) => {
+    const args = ctx.args as unknown as CreateArgs
+    const { auth, client } = await connect(args)
+    const format = resolveFormat(args.format)
+    const quality = parseInteger(args.quality, "--quality")
+    const modifications = resolveModifications(args)
+    const s3Config = readS3Config(args["s3-config"])
 
-Commands:
-  image <templateId>   Generate an image (png, jpeg, webp)
-  pdf   <templateId>   Generate a PDF
+    const url = await callApi(args, auth, () =>
+      client.createStoredImage(args.templateId, { format, quality, modifications, s3Config }),
+    )
 
-Options:
-  -o, --out <path>            Output file path. For stdout use --out=- or -o=-
-  --format <png|jpeg|webp>    Image format (default: png)
-  --modifications '<json>'    JSON array of modifications
-  --modifications-file <path> Read modifications from a JSON file (use '-' for stdin)
-  --api-key <key>             Override the configured API key
-  --base-url <url>            Override the API base URL
-  --json                      Output structured JSON
-  -q, --quiet                 Suppress non-essential output
+    if (args.json) {
+      emitJson({
+        ok: true,
+        command: "create stored-image",
+        templateId: args.templateId,
+        format,
+        url,
+      })
+      return
+    }
+    emitLines([url])
+  },
+})
 
-Example:
-  bannerify create image tpl_xxx -o out.png --modifications '[{"name":"title","text":"Hello"}]'`)
-}
+const storedPdfCommand = defineCommand({
+  meta: { name: "stored-pdf", description: operations.createStoredPdf.description },
+  args: { ...operations.createStoredPdf.args, ...modificationArgs, ...connectionArgs },
+  run: async (ctx) => {
+    const args = ctx.args as unknown as CreateArgs
+    const { auth, client } = await connect(args)
+    const modifications = resolveModifications(args)
+    const s3Config = readS3Config(args["s3-config"])
+
+    const url = await callApi(args, auth, () =>
+      client.createStoredPdf(args.templateId, { modifications, s3Config }),
+    )
+
+    if (args.json) {
+      emitJson({ ok: true, command: "create stored-pdf", templateId: args.templateId, url })
+      return
+    }
+    emitLines([url])
+  },
+})
 
 export const createCommand = defineCommand({
   meta: { name: "create", description: "Generate images or PDFs from a template" },
-  subCommands: { image: imageCommand, pdf: pdfCommand },
-  run: (ctx) => {
+  subCommands: {
+    image: imageCommand,
+    pdf: pdfCommand,
+    "stored-image": storedImageCommand,
+    "stored-pdf": storedPdfCommand,
+  },
+  run: async (ctx) => {
     if (ctx.args._.length > 0) return
-    printHelp()
+    await printGroupUsage(createCommand)
   },
 })

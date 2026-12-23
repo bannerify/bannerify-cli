@@ -56,20 +56,3 @@ export const failUnreachable = (baseUrl: string, error: unknown, json?: boolean)
   }
   return fail(message)
 }
-
-// The published bannerify-js returns success as { result }, HTTP errors as a raw
-// { code, message, ... } object (unwrapped), and timeouts as { error: {...} }.
-// Normalize all three into a clean discriminated outcome.
-type SdkLikeResult = { result?: unknown; error?: SdkError } | SdkError
-
-export type SdkOutcome = { ok: true; value: unknown } | { ok: false; error: SdkError }
-
-export const normalizeSdkResult = (result: SdkLikeResult): SdkOutcome => {
-  if (result && typeof result === "object" && "result" in result && result.result !== undefined) {
-    return { ok: true, value: result.result }
-  }
-  if (result && typeof result === "object" && "error" in result && result.error !== undefined) {
-    return { ok: false, error: result.error }
-  }
-  return { ok: false, error: result as SdkError }
-}

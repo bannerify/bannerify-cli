@@ -2,8 +2,6 @@ import { createClient, type Bannerify } from "bannerify-js"
 import { readConfig } from "./config.js"
 
 export const DEFAULT_BASE_URL = "https://api.bannerify.co/v1"
-// The published SDK defaults to a 10s timeout, which is too short for rendering.
-const DEFAULT_TIMEOUT = 60_000
 
 export type AuthSource = "flag" | "env" | "config"
 
@@ -28,5 +26,7 @@ export const resolveAuth = (
   return { apiKey, baseUrl, source }
 }
 
-export const createBannerifyClient = (auth: ResolvedAuth): Bannerify =>
-  createClient(auth.apiKey, { baseUrl: auth.baseUrl, timeout: DEFAULT_TIMEOUT })
+export const createBannerifyClient = (
+  auth: Pick<ResolvedAuth, "apiKey" | "baseUrl">,
+): Bannerify =>
+  createClient(auth.apiKey, { baseUrl: auth.baseUrl })

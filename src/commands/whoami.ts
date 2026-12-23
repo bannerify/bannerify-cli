@@ -1,45 +1,35 @@
 import { defineCommand } from "citty"
 import pc from "picocolors"
-import { requireAuth } from "../lib/auth.js"
-import { fetchInfo } from "../lib/info.js"
+import { operations } from "../generated/operations.js"
+import { connect, connectionArgs, type ConnectionArgs, emitJson } from "../lib/command.js"
 import { log } from "../lib/log.js"
 
-type WhoamiArgs = {
-  "api-key"?: string
-  "base-url"?: string
-  json?: boolean
-}
-
 export const whoamiCommand = defineCommand({
-  meta: { name: "whoami", description: "Verify your API key and show the linked project" },
-  args: {
-    "api-key": { type: "string", description: "Override the configured API key" },
-    "base-url": { type: "string", description: "Override the API base URL" },
-    json: { type: "boolean", description: "Output structured JSON" },
-  },
+  meta: { name: "whoami", description: operations.getInfo.description },
+  args: connectionArgs,
   run: async (ctx) => {
-    const args = ctx.args as unknown as WhoamiArgs
-    const auth = await requireAuth({ apiKey: args["api-key"], baseUrl: args["base-url"] })
-    try {
-      const info = await fetchInfo(auth.apiKey, auth.baseUrl)
+    const args = ctx.args as unknown as ConnectionArgs
+    const { auth, client } = await connect(args)
+    // A refused key is an error of the result, and no answer at all is thrown.
+    const { result: info, error } = await client
+      .getInfo()
+      .catch((thrown: Error) => ({ result: undefined, error: { message: thrown.message } }))
+
+    if (error) {
       if (args.json) {
-        process.stdout.write(
-          `${JSON.stringify({ ok: true, project: info, keySource: auth.source })}\n`,
-        )
-        return
-      }
-      log.success(`Authenticated as ${pc.bold(info.name)}`)
-      log.info(`  project id: ${info.id}`)
-      log.info(`  created:    ${info.createdAt}`)
-      log.info(`  key source: ${auth.source}`)
-    } catch (error) {
-      const message = (error as Error).message
-      if (args.json) {
-        process.stdout.write(`${JSON.stringify({ ok: false, error: { message } })}\n`)
+        emitJson({ ok: false, error: { message: error.message } })
         process.exit(1)
       }
-      log.error(message)
+      log.error(error.message)
       process.exit(2)
     }
+    if (args.json) {
+      emitJson({ ok: true, project: info, keySource: auth.source })
+      return
+    }
+    log.success(`Authenticated as ${pc.bold(info.name)}`)
+    log.info(`  project id: ${info.id}`)
+    log.info(`  created:    ${info.createdAt}`)
+    log.info(`  key source: ${auth.source}`)
   },
 })
