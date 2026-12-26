@@ -152,6 +152,14 @@ export const operations = {
       "modifications": {
         "type": "string",
         "description": "The values to change in the template, as an array of modifications. Each modification names a layer and sets one or more fields, and a layer without a modification keeps the values from the template. An object keyed by layer name and a JSON string of either shape also work. See https://bannerify.co/docs/essentials/modifications."
+      },
+      "webhook-url": {
+        "type": "string",
+        "description": "An https URL of yours. When the video is ready or failed, Bannerify sends a POST request to it with the id, the status and the url of the video. Your API key signs the request, in the header Bannerify-Signature. Send it with `wait=false`. See https://bannerify.co/docs/essentials/generate-videos."
+      },
+      "s3-config": {
+        "type": "string",
+        "description": "Save the file to your own S3-compatible bucket, which needs the Scale or Enterprise plan. Without it, Bannerify saves the file in its own storage. The url of the video points to the file in your bucket. Path of a JSON file, or - for stdin."
       }
     }
   }

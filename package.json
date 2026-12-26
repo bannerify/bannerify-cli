@@ -1,6 +1,6 @@
 {
   "name": "bannerify-cli",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Command-line interface for Bannerify - generate images, PDFs and videos at scale from your terminal.",
   "keywords": [
     "agent",

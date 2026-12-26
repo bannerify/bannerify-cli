@@ -128,6 +128,12 @@ bannerify video get <videoId>         # print its status, and its URL once done
 
 `render` and `create` take `--modifications` and `--modifications-file`. The progress goes to stderr, and `--quiet` hides it. Each second of a video counts as one generation, and as two at 60 fps.
 
+`--webhook-url` sends a signed request to your URL when the video is ready or failed, and `--s3-config` saves the MP4 to your own bucket:
+
+```bash
+bannerify video create tpl_xxx --webhook-url https://example.com/hooks/bannerify --s3-config ./s3.json
+```
+
 ## Templates
 
 ```bash
