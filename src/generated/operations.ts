@@ -153,6 +153,10 @@ export const operations = {
         "type": "string",
         "description": "The values to change in the template, as an array of modifications. Each modification names a layer and sets one or more fields, and a layer without a modification keeps the values from the template. An object keyed by layer name and a JSON string of either shape also work. See https://bannerify.co/docs/essentials/modifications."
       },
+      "duration": {
+        "type": "string",
+        "description": "The length of this video, in seconds, in place of the length of the template. Each layer and each sound keeps its share of the video, and the animations keep their speed."
+      },
       "webhook-url": {
         "type": "string",
         "description": "An https URL of yours. When the video is ready or failed, Bannerify sends a POST request to it with the id, the status and the url of the video. Your API key signs the request, in the header Bannerify-Signature. Send it with `wait=false`. See https://bannerify.co/docs/essentials/generate-videos."
