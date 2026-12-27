@@ -69,7 +69,7 @@ Options:
 | --- | --- |
 | `-o, --out <path>` | Output file path. For stdout use `--out=-` or `-o=-` |
 | `--format <png\|jpeg\|webp>` | Image format (image only; default: `png`) |
-| `-m, --modifications '<json>'` | JSON array of modifications |
+| `-m, --modifications '<json>'` | JSON object of values by layer name, or an array of modifications |
 | `--modifications-file <path>` | Read modifications from a JSON file (use `-` for stdin) |
 | `--quality <1-100>` | Encoder quality of `jpeg` and `webp` (images only) |
 | `--api-key <key>` | Override the configured API key |
@@ -82,13 +82,13 @@ Options:
 ```bash
 # Image with text modification
 bannerify create image tpl_xxx -o out.png \
-  --modifications '[{"name":"title","text":"Hello world"}]'
+  --modifications '{"title":"Hello world"}'
 
 # Pipe image bytes to another tool (agent-friendly)
 bannerify create image tpl_xxx --out=- --quiet | base64 > out.b64
 
 # PDF from stdin modifications
-echo '[{"name":"title","text":"From stdin"}]' | bannerify create image tpl_xxx --modifications-file - -o out.png
+echo '{"title":"From stdin"}' | bannerify create image tpl_xxx --modifications-file - -o out.png
 
 # Use a specific format
 bannerify create image tpl_xxx --format webp -o out.webp

@@ -6,12 +6,18 @@ export type ModificationInput = {
   modificationsFile?: string
 }
 
-const parseJsonArray = (raw: string, source: string): Modification[] => {
+/** An object has the values by layer name. Its entries become items, to go with those of the other flag. */
+const parseJson = (raw: string, source: string): Modification[] => {
   const parsed = JSON.parse(raw) as unknown
-  if (!Array.isArray(parsed)) {
-    throw new Error(`${source} must contain a JSON array, got ${typeof parsed}`)
+  if (Array.isArray(parsed)) return parsed as Modification[]
+  if (typeof parsed !== "object" || parsed === null) {
+    throw new Error(`${source} must contain a JSON object or array`)
   }
-  return parsed as Modification[]
+  return Object.entries(parsed).map(([name, value]) =>
+    typeof value === "object" && value !== null && !Array.isArray(value)
+      ? { ...value, name }
+      : { name, value },
+  )
 }
 
 export const parseModifications = (input: ModificationInput): Modification[] => {
@@ -20,19 +26,19 @@ export const parseModifications = (input: ModificationInput): Modification[] => 
   if (input.modificationsFile) {
     if (input.modificationsFile === "-") {
       const raw = readFileSync(0, "utf8")
-      mods.push(...parseJsonArray(raw, "--modifications-file (stdin)"))
+      mods.push(...parseJson(raw, "--modifications-file (stdin)"))
     } else {
       const raw = readFileSync(input.modificationsFile, "utf8")
-      mods.push(...parseJsonArray(raw, `--modifications-file (${input.modificationsFile})`))
+      mods.push(...parseJson(raw, `--modifications-file (${input.modificationsFile})`))
     }
   }
 
   if (input.modifications) {
     if (input.modifications === "-") {
       const raw = readFileSync(0, "utf8")
-      mods.push(...parseJsonArray(raw, "--modifications (stdin)"))
+      mods.push(...parseJson(raw, "--modifications (stdin)"))
     } else {
-      mods.push(...parseJsonArray(input.modifications, "--modifications"))
+      mods.push(...parseJson(input.modifications, "--modifications"))
     }
   }
 

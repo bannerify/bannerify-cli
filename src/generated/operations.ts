@@ -19,7 +19,7 @@ export const operations = {
       },
       "modifications": {
         "type": "string",
-        "description": "The values to change in the template, as an array of modifications. Each modification names a layer and sets one or more fields, and a layer without a modification keeps the values from the template. An object keyed by layer name and a JSON string of either shape also work. See https://bannerify.co/docs/essentials/modifications."
+        "description": "The values to change in the template. In an object, each key is the name of a layer, and its value is the main value of the layer, or an object with several fields. In an array, each item is a modification with a name. A JSON string of either shape also works. A layer without a modification keeps the values of the template. See https://bannerify.co/docs/essentials/modifications."
       }
     }
   },
@@ -32,7 +32,7 @@ export const operations = {
       },
       "modifications": {
         "type": "string",
-        "description": "The values to change in the template, as an array of modifications. Each modification names a layer and sets one or more fields, and a layer without a modification keeps the values from the template. An object keyed by layer name and a JSON string of either shape also work. See https://bannerify.co/docs/essentials/modifications."
+        "description": "The values to change in the template. In an object, each key is the name of a layer, and its value is the main value of the layer, or an object with several fields. In an array, each item is a modification with a name. A JSON string of either shape also works. A layer without a modification keeps the values of the template. See https://bannerify.co/docs/essentials/modifications."
       }
     }
   },
@@ -53,7 +53,7 @@ export const operations = {
       },
       "modifications": {
         "type": "string",
-        "description": "The values to change in the template, as an array of modifications. Each modification names a layer and sets one or more fields, and a layer without a modification keeps the values from the template. An object keyed by layer name and a JSON string of either shape also work. See https://bannerify.co/docs/essentials/modifications."
+        "description": "The values to change in the template. In an object, each key is the name of a layer, and its value is the main value of the layer, or an object with several fields. In an array, each item is a modification with a name. A JSON string of either shape also works. A layer without a modification keeps the values of the template. See https://bannerify.co/docs/essentials/modifications."
       },
       "s3-config": {
         "type": "string",
@@ -70,7 +70,7 @@ export const operations = {
       },
       "modifications": {
         "type": "string",
-        "description": "The values to change in the template, as an array of modifications. Each modification names a layer and sets one or more fields, and a layer without a modification keeps the values from the template. An object keyed by layer name and a JSON string of either shape also work. See https://bannerify.co/docs/essentials/modifications."
+        "description": "The values to change in the template. In an object, each key is the name of a layer, and its value is the main value of the layer, or an object with several fields. In an array, each item is a modification with a name. A JSON string of either shape also works. A layer without a modification keeps the values of the template. See https://bannerify.co/docs/essentials/modifications."
       },
       "s3-config": {
         "type": "string",
@@ -103,7 +103,7 @@ export const operations = {
       },
       "modifications": {
         "type": "string",
-        "description": "The values to change in the template, as an array of modifications. Each modification names a layer and sets one or more fields, and a layer without a modification keeps the values from the template. An object keyed by layer name and a JSON string of either shape also work. See https://bannerify.co/docs/essentials/modifications."
+        "description": "The values to change in the template. In an object, each key is the name of a layer, and its value is the main value of the layer, or an object with several fields. In an array, each item is a modification with a name. A JSON string of either shape also works. A layer without a modification keeps the values of the template. See https://bannerify.co/docs/essentials/modifications."
       },
       "frame": {
         "type": "string",
@@ -112,7 +112,7 @@ export const operations = {
     }
   },
   "getTemplate": {
-    "description": "Return one template with its layers.",
+    "description": "Return one template with its layers: the name, the fields that a modification can change, and the value of each.",
     "args": {
       "id": {
         "type": "positional",
@@ -151,7 +151,7 @@ export const operations = {
       },
       "modifications": {
         "type": "string",
-        "description": "The values to change in the template, as an array of modifications. Each modification names a layer and sets one or more fields, and a layer without a modification keeps the values from the template. An object keyed by layer name and a JSON string of either shape also work. See https://bannerify.co/docs/essentials/modifications."
+        "description": "The values to change in the template. In an object, each key is the name of a layer, and its value is the main value of the layer, or an object with several fields. In an array, each item is a modification with a name. A JSON string of either shape also works. A layer without a modification keeps the values of the template. See https://bannerify.co/docs/essentials/modifications."
       },
       "duration": {
         "type": "string",

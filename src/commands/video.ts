@@ -11,6 +11,7 @@ import {
   emitLines,
   failApi,
   printGroupUsage,
+  warn,
 } from "../lib/command.js"
 import type { ResolvedAuth } from "../lib/client.js"
 import { failUnreachable } from "../lib/errors.js"
@@ -33,6 +34,7 @@ const follow = async (
     for await (const event of await events()) {
       if (event.type === "created") {
         id = event.id
+        warn(event.warnings)
         progress.message(`Video ${id}`)
       } else if (event.type === "queued") {
         progress.message(`Waiting for ${event.ahead} render(s) ahead`)

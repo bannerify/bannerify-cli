@@ -10,11 +10,11 @@ export const modificationArgs = {
   modifications: {
     type: "string",
     alias: "m",
-    description: 'JSON array of modifications, e.g. \'[{"name":"title","text":"Hi"}]\'',
+    description: 'JSON object of values by layer name, or an array of modifications, e.g. \'{"title":"Hi"}\'',
   },
   "modifications-file": {
     type: "string",
-    description: "Path to a JSON file with a modifications array (use '-' for stdin)",
+    description: "Path to a JSON file with modifications (use '-' for stdin)",
   },
 } as const
 

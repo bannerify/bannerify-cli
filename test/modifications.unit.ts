@@ -31,7 +31,16 @@ describe("parseModifications", () => {
     expect(parseModifications({})).toEqual([])
   })
 
-  it("throws on non-array JSON", () => {
-    expect(() => parseModifications({ modifications: '{"name":"x"}' })).toThrow(/JSON array/)
+  it("takes an object of values by layer name", () => {
+    const modifications = '{"title":"Hi","badge":{"text":"New","color":"#f00"},"items":[{"a":1}]}'
+    expect(parseModifications({ modifications })).toEqual([
+      { name: "title", value: "Hi" },
+      { name: "badge", text: "New", color: "#f00" },
+      { name: "items", value: [{ a: 1 }] },
+    ])
+  })
+
+  it("throws on JSON that is not an object or an array", () => {
+    expect(() => parseModifications({ modifications: '"x"' })).toThrow(/object or array/)
   })
 })

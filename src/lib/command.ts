@@ -1,4 +1,5 @@
 /** What every command that calls the API shares. */
+import type { ModificationWarning } from "bannerify-js"
 import {
   type ArgsDef,
   type CommandContext,
@@ -48,19 +49,28 @@ export const connect = async (args: ConnectionArgs) => {
 export const failApi = (args: ConnectionArgs, error: SdkError): never =>
   args.json ? failJson(error) : failSdkError(error)
 
+type Outcome<T> = { result?: T; warnings?: ModificationWarning[]; error?: SdkError }
+
+/** What a render did not use of the modifications, on stderr: the result on stdout stays as it is. */
+export const warn = (warnings: ModificationWarning[] = []): void => {
+  for (const { name, message } of warnings) log.warn(`${name}: ${message}`)
+}
+
 /** The SDK returns API errors, and throws only when the request gets no answer. */
 export const callApi = async <T>(
   args: ConnectionArgs,
   auth: ResolvedAuth,
-  request: () => Promise<{ result?: T; error?: SdkError }>,
+  request: () => Promise<Outcome<T>>,
 ): Promise<T> => {
-  let outcome: { result?: T; error?: SdkError }
+  let outcome: Outcome<T>
   try {
     outcome = await request()
   } catch (error) {
     return failUnreachable(auth.baseUrl, error, args.json)
   }
-  return outcome.error ? failApi(args, outcome.error) : (outcome.result as T)
+  if (outcome.error) return failApi(args, outcome.error)
+  warn(outcome.warnings)
+  return outcome.result as T
 }
 
 export const emitJson = (payload: unknown): void => {
