@@ -91,7 +91,7 @@ export const operations = {
       },
       "format": {
         "type": "string",
-        "description": "The format. png, jpeg and webp render an image. For a video template, mp4 answers the video, which plays while it renders in any video element. m3u8 answers the same video as an HLS playlist, and is what a signed URL of a video template answers without a format. The value is case-sensitive, so jpg and JPEG are not valid. One of: png, jpeg, webp, m3u8, mp4."
+        "description": "The format. png, jpeg and webp render an image. For a video template, mp4 answers the video, which plays while it renders in any video element, and is what a signed URL of a video template answers without a format. m3u8 answers the same video as an HLS playlist. The value is case-sensitive, so jpg and JPEG are not valid. One of: png, jpeg, webp, m3u8, mp4."
       },
       "quality": {
         "type": "string",
