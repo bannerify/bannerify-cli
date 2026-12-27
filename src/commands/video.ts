@@ -118,7 +118,7 @@ const waitCommand = defineApiCommand({
 })
 
 export const videoCommand = defineCommand({
-  meta: { name: "video", description: "Render video templates (beta)" },
+  meta: { name: "video", description: "Render video templates" },
   subCommands: {
     create: createCommand,
     get: getCommand,

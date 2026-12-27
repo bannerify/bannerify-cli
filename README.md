@@ -117,7 +117,7 @@ Both print the public URL of the file. To store it in your own S3-compatible buc
 bannerify create stored-image tpl_xxx --s3-config ./s3.json
 ```
 
-## Videos (beta)
+## Videos
 
 ```bash
 bannerify video render <templateId>   # show the progress, then print the URL of the MP4
@@ -182,7 +182,7 @@ JSON error:
 | `bannerify create image <templateId>` | Generate an image (png, jpeg, webp) |
 | `bannerify create pdf <templateId>` | Generate a PDF |
 | `bannerify create stored-image/stored-pdf <templateId>` | Store the file and print its URL |
-| `bannerify video render/create/wait/get` | Render video templates (beta) |
+| `bannerify video render/create/wait/get` | Render video templates |
 | `bannerify templates list/get` | List templates and their layers |
 | `bannerify url <templateId>` | Print a signed URL |
 | `bannerify --version` / `-v` | Print the CLI version |

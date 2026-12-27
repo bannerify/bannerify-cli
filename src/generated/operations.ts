@@ -121,7 +121,7 @@ export const operations = {
     }
   },
   "getVideo": {
-    "description": "Beta. Read a video of `POST /v1/templates/renderVideo` by its id: its status, and its URL once it is done.",
+    "description": "Read a video of `POST /v1/templates/renderVideo` by its id: its status, and its URL once it is done.",
     "args": {
       "id": {
         "type": "positional",
@@ -143,7 +143,7 @@ export const operations = {
     }
   },
   "renderVideo": {
-    "description": "Beta. Render a video template as an MP4, save the file, and return its id and URL.",
+    "description": "Render a video template as an MP4, save the file, and return its id and URL.",
     "args": {
       "templateId": {
         "type": "positional",

@@ -19,7 +19,7 @@ ${pc.bold("Usage:")}
 ${pc.bold("Commands:")}
   config     Manage persistent configuration (API key, base URL, ...)
   create     Generate an image or PDF from a template, or store it and get its URL
-  video      Render a video template (beta)
+  video      Render a video template
   templates  List your templates and their layers
   url        Print a signed URL of a template
   whoami     Verify your API key and show the linked project
