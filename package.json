@@ -1,6 +1,6 @@
 {
   "name": "bannerify-cli",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Command-line interface for Bannerify - generate images, PDFs and videos at scale from your terminal.",
   "keywords": [
     "agent",
@@ -41,7 +41,7 @@
   "devDependencies": {
     "@clack/prompts": "^0.7.0",
     "@types/node": "^20.0.0",
-    "bannerify-js": "^0.3.0",
+    "bannerify-js": "^0.4.0",
     "citty": "^0.1.6",
     "picocolors": "^1.1.0",
     "ts-pattern": "^5.0.0",
