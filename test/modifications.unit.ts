@@ -32,10 +32,10 @@ describe("parseModifications", () => {
   })
 
   it("takes an object of values by layer name", () => {
-    const modifications = '{"title":"Hi","badge":{"text":"New","color":"#f00"},"items":[{"a":1}]}'
+    const modifications = '{"title":"Hi","badge":{"text":"New","style":{"color":"#f00"}},"items":[{"a":1}]}'
     expect(parseModifications({ modifications })).toEqual([
       { name: "title", value: "Hi" },
-      { name: "badge", text: "New", color: "#f00" },
+      { name: "badge", text: "New", style: { color: "#f00" } },
       { name: "items", value: [{ a: 1 }] },
     ])
   })
